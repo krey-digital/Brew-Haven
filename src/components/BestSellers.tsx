@@ -26,8 +26,8 @@ export default function BestSellers({ items }: { items: MenuItem[] }) {
           ease: "none",
           scrollTrigger: {
             trigger: el,
-            start: "top 35%",
-            end: () => `top 35%-=${distance()}`,
+            start: "top 25%",
+            end: () => `top 25%-=${distance()}`,
             pin: true,
             pinSpacing: true,
             scrub: 0.8,
