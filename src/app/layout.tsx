@@ -7,7 +7,14 @@ export const metadata: Metadata = {
   description: "Fresh brews, warm bites and good vibes. Browse the Brew Haven menu and order in a few clicks.",
 };
 
-export const viewport: Viewport = { themeColor: "#f7efe4" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  userScalable: false,
+  themeColor: "#f7efe4",
+};
+
 
 // Runs before first paint: tells the CSS whether intro animations will play, so nothing flashes.
 const motionFlag = `document.documentElement.dataset.motion=matchMedia("(prefers-reduced-motion: reduce)").matches?"off":"on"`;

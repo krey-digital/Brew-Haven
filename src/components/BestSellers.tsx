@@ -26,11 +26,11 @@ export default function BestSellers({ items }: { items: MenuItem[] }) {
           ease: "none",
           scrollTrigger: {
             trigger: el,
-            start: "top top",
-            end: () => `+=${distance()}`,
+            start: "top 35%",
+            end: () => `top 35%-=${distance()}`,
             pin: true,
+            pinSpacing: true,
             scrub: 0.8,
-            anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1,
             onUpdate: (self) => {
