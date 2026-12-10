@@ -2,30 +2,44 @@
 
 import { useRef, useState } from "react";
 import { Flip, gsap, ScrollTrigger, useGSAP, NO_REDUCED_MOTION } from "@/lib/gsap";
-import { formatPrice, type MenuItem } from "@/lib/types";
+import { formatPrice, type MenuItem, CATEGORIES } from "@/lib/types";
 import AddButton from "./AddButton";
 
-const FILTERS = [
-  { label: "All Items", icon: "✨" },
-  { label: "Beverages", icon: "🧋" },
-  { label: "Hot", icon: "🔥" },
-  { label: "Cold", icon: "🧊" },
-  { label: "Spicy Food", icon: "🌶️" },
-  { label: "Snacks", icon: "🍟" },
-  { label: "Sweet Treats", icon: "🍪" },
-  { label: "Kids' Favourites", icon: "🧸" },
-];
+// Define main categories and their subcategories
+const MENU_STRUCTURE = {
+  "Hot": ["Espresso", "Cappuccino", "Latte", "Americano"],
+  "Cold": ["Iced Coffee", "Cold Brew", "Iced Tea", "Mojito"],
+  "Spicy Food": ["Samosa", "Tikka", "Curry", "Paneer"],
+  "Snacks": ["Fries", "Wings", "Pizza", "Nachos"],
+  "Sweet Treats": ["Cake", "Brownie", "Pastry", "Cheesecake"],
+  "Kids' Favourites": ["Hot Chocolate", "Smoothie", "Milkshake", "Burger"],
+};
 
-const matches = (item: MenuItem, filter: string) =>
-  filter === "All Items" || (filter === "Beverages" ? item.category === "Hot" || item.category === "Cold" : item.category === filter);
+const FILTER_ICONS: Record<string, string> = {
+  "Hot": "🔥",
+  "Cold": "🧊",
+  "Spicy Food": "🌶️",
+  "Snacks": "🍟",
+  "Sweet Treats": "🍪",
+  "Kids' Favourites": "🧸",
+};
+
+const matches = (item: MenuItem, category: string, subcategory: string | null) => {
+  if (category === "All") return true;
+  if (item.category !== category) return false;
+  if (!subcategory || subcategory === "All") return true;
+  // Match by tag or partial name matching
+  return item.tag === subcategory || item.name.includes(subcategory);
+};
 
 export default function Menu({ items }: { items: MenuItem[] }) {
   const root = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
-  const [filter, setFilter] = useState("All Items");
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null);
 
-  // cards glide into place when the filter changes (a reaction to the visitor's click)
+  // cards glide into place when the filter changes
   useGSAP(
     () => {
       if (!flipState.current) return;
@@ -40,7 +54,7 @@ export default function Menu({ items }: { items: MenuItem[] }) {
         onLeave: (els) => gsap.to(els, { autoAlpha: 0, scale: 0.9, duration: 0.3 }),
       });
     },
-    { dependencies: [filter], scope: grid }
+    { dependencies: [selectedCategory, selectedSubcategory], scope: grid }
   );
 
   // cards arrive in small groups the first time they scroll into view
@@ -59,13 +73,25 @@ export default function Menu({ items }: { items: MenuItem[] }) {
     { scope: root, dependencies: [items.length] }
   );
 
-  function choose(next: string) {
-    if (next === filter) return;
+  function chooseCategory(category: string) {
+    if (category === selectedCategory) return;
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       flipState.current = Flip.getState(".menu-card");
     }
-    setFilter(next);
+    setSelectedCategory(category);
+    setSelectedSubcategory(null);
   }
+
+  function chooseSubcategory(subcategory: string) {
+    if (subcategory === selectedSubcategory) return;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      flipState.current = Flip.getState(".menu-card");
+    }
+    setSelectedSubcategory(subcategory);
+  }
+
+  const subcategories = selectedCategory === "All" ? [] : (MENU_STRUCTURE[selectedCategory as keyof typeof MENU_STRUCTURE] || []);
+  const filteredItems = items.filter((item) => matches(item, selectedCategory, selectedSubcategory));
 
   return (
     <section id="menu" ref={root} className="menu" aria-labelledby="menu-title">
@@ -76,32 +102,93 @@ export default function Menu({ items }: { items: MenuItem[] }) {
           <p className="muted">Something for every mood — from your first coffee to your last bite.</p>
         </div>
 
-        <div className="filters" role="group" aria-label="Filter menu by category">
-          {FILTERS.map((f) => (
-            <button key={f.label} type="button" className={`pill${filter === f.label ? " is-active" : ""}`} aria-pressed={filter === f.label} onClick={() => choose(f.label)}>
-              <span aria-hidden="true">{f.icon}</span> {f.label}
-            </button>
-          ))}
-        </div>
+        <div className="menu-layout">
+          {/* Left Sidebar with Categories */}
+          <aside className="menu-sidebar">
+            <div className="category-list">
+              <button
+                type="button"
+                className={`category-btn${selectedCategory === "All" ? " is-active" : ""}`}
+                onClick={() => chooseCategory("All")}
+                aria-pressed={selectedCategory === "All"}
+              >
+                <span className="category-icon">✨</span>
+                <span className="category-label">All</span>
+              </button>
 
-        <div ref={grid} className="menu-grid">
-          {items.map((item) => {
-            const show = matches(item, filter);
-            return (
-              <article key={item.id} className={`menu-card${show ? "" : " is-hidden"}`}>
-                {item.tag && <span className="tag">{item.tag}</span>}
-                <span className="menu-emoji" aria-hidden="true">
-                  {item.emoji}
-                </span>
-                <h3>{item.name}</h3>
-                <p className="muted">{item.description}</p>
-                <div className="menu-foot">
-                  <span className="price">{formatPrice(item.price)}</span>
-                  <AddButton item={item} />
+              {CATEGORIES.map((category) => (
+                <div key={category} className="category-group">
+                  <button
+                    type="button"
+                    className={`category-btn${selectedCategory === category ? " is-active" : ""}`}
+                    onClick={() => chooseCategory(category)}
+                    aria-pressed={selectedCategory === category}
+                  >
+                    <span className="category-icon">{FILTER_ICONS[category] || "🍽️"}</span>
+                    <span className="category-label">{category}</span>
+                  </button>
+
+                  {/* Subcategories - Show when category is selected */}
+                  {selectedCategory === category && subcategories.length > 0 && (
+                    <div className="subcategory-list">
+                      <button
+                        type="button"
+                        className={`subcategory-btn${selectedSubcategory === null ? " is-active" : ""}`}
+                        onClick={() => chooseSubcategory("")}
+                        aria-pressed={selectedSubcategory === null}
+                      >
+                        All {category}
+                      </button>
+                      {subcategories.map((sub) => (
+                        <button
+                          key={sub}
+                          type="button"
+                          className={`subcategory-btn${selectedSubcategory === sub ? " is-active" : ""}`}
+                          onClick={() => chooseSubcategory(sub)}
+                          aria-pressed={selectedSubcategory === sub}
+                        >
+                          {sub}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </article>
-            );
-          })}
+              ))}
+            </div>
+          </aside>
+
+          {/* Main Content Area */}
+          <div className="menu-content">
+            <div className="menu-header">
+              <h3 className="menu-section-title">
+                {selectedCategory === "All"
+                  ? "All Items"
+                  : `${selectedCategory}${selectedSubcategory ? ` - ${selectedSubcategory}` : ""}`}
+              </h3>
+              <span className="menu-count">({filteredItems.length} items)</span>
+            </div>
+
+            <div ref={grid} className="menu-grid">
+              {filteredItems.length > 0 ? (
+                filteredItems.map((item) => (
+                  <article key={item.id} className="menu-card">
+                    {item.tag && <span className="tag">{item.tag}</span>}
+                    <span className="menu-emoji" aria-hidden="true">
+                      {item.emoji}
+                    </span>
+                    <h3>{item.name}</h3>
+                    <p className="muted">{item.description}</p>
+                    <div className="menu-foot">
+                      <span className="price">{formatPrice(item.price)}</span>
+                      <AddButton item={item} />
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <p className="no-items">No items found in this category.</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

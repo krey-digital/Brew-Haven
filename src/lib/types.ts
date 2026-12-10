@@ -43,4 +43,21 @@ export type Customer = {
 
 export type Message = { id: string; name: string; email: string; message: string; createdAt: string };
 
+export const BOOKING_STATUSES = ["pending", "confirmed", "cancelled"] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+export type Booking = {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  guests: number;
+  tableType: string;
+  date: string;
+  time: string;
+  specialRequests: string;
+  status: BookingStatus;
+  _creationTime: number;
+};
+
 export const formatPrice = (n: number) => `₹${n.toLocaleString("en-IN")}`;

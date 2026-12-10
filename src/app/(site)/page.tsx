@@ -1,4 +1,5 @@
 import BestSellers from "@/components/BestSellers";
+import BookTable from "@/components/BookTable";
 import Contact from "@/components/Contact";
 import Gallery from "@/components/Gallery";
 import Hero from "@/components/Hero";
@@ -14,6 +15,7 @@ export default async function HomePage() {
     <>
       <Hero />
       <BestSellers items={items.filter((i) => i.bestseller)} />
+      <BookTable />
       <Menu items={items} />
       <Gallery />
       <Contact />

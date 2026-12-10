@@ -9,6 +9,7 @@
  */
 
 import type * as admins from "../admins.js";
+import type * as bookings from "../bookings.js";
 import type * as customers from "../customers.js";
 import type * as guard from "../guard.js";
 import type * as menu from "../menu.js";
@@ -25,6 +26,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admins: typeof admins;
+  bookings: typeof bookings;
   customers: typeof customers;
   guard: typeof guard;
   menu: typeof menu;

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import PageAnimations from "@/components/PageAnimations";
+import LenisScroll from "@/components/LenisScroll";
 
 export const metadata: Metadata = {
   title: { default: "Brew Haven | Best Coffee in Vadodara", template: "%s | Brew Haven" },
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: motionFlag }} />
       </head>
       <body>
+        <LenisScroll />
         <PageAnimations />
         {children}
       </body>

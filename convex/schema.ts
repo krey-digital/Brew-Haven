@@ -40,6 +40,18 @@ export default defineSchema({
     message: v.string(),
   }),
 
+  bookings: defineTable({
+    name: v.string(),
+    email: v.string(),
+    phone: v.string(),
+    guests: v.number(),
+    tableType: v.string(), // "Normal Table - 2 People", "Party - 6-10 People", etc
+    date: v.string(), // YYYY-MM-DD format
+    time: v.string(), // HH:MM format
+    specialRequests: v.optional(v.string()),
+    status: v.string(), // "pending", "confirmed", "cancelled"
+  }).index("by_date", ["date"]),
+
   admins: defineTable({
     email: v.string(),
     passwordHash: v.string(),

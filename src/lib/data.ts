@@ -138,6 +138,54 @@ export async function listMessages(): Promise<Message[]> {
   return convex().query(api.messages.list, { secret: secret() });
 }
 
+/* ---------- bookings ---------- */
+
+export async function createBookingRecord(input: {
+  name: string;
+  email: string;
+  phone: string;
+  guests: number;
+  tableType: string;
+  date: string;
+  time: string;
+  specialRequests: string;
+}): Promise<string> {
+  return convex().mutation(api.bookings.createBooking, {
+    name: input.name,
+    email: input.email,
+    phone: input.phone,
+    guests: input.guests,
+    tableType: input.tableType,
+    date: input.date,
+    time: input.time,
+    specialRequests: input.specialRequests,
+  });
+}
+
+export async function listBookings(): Promise<any[]> {
+  return convex().query(api.bookings.getBookings, { secret: secret() });
+}
+
+export async function updateBookingStatus(id: string, status: string): Promise<boolean> {
+  try {
+    await convex().mutation(api.bookings.updateBookingStatus, { secret: secret(), id: id as never, status });
+    return true;
+  } catch (e) {
+    if (messageOf(e) || /ArgumentValidationError|Invalid argument/i.test(String(e))) return false;
+    throw e;
+  }
+}
+
+export async function deleteBooking(id: string): Promise<boolean> {
+  try {
+    await convex().mutation(api.bookings.deleteBooking, { secret: secret(), id: id as never });
+    return true;
+  } catch (e) {
+    if (messageOf(e) || /ArgumentValidationError|Invalid argument/i.test(String(e))) return false;
+    throw e;
+  }
+}
+
 /* ---------- admin ---------- */
 
 let seeded: Promise<void> | undefined;

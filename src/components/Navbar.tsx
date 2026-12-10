@@ -8,13 +8,14 @@ import { useCartTotals } from "@/lib/cart";
 
 const LINKS = [
   { id: "home", label: "Home" },
+  { id: "booking", label: "Book Table" },
   { id: "menu", label: "Menu" },
   { id: "gallery", label: "Gallery" },
   { id: "contact", label: "Contact" },
 ];
 
 // which page sections light up which nav link
-const SECTION_TO_LINK: Record<string, string> = { home: "home", best: "home", menu: "menu", gallery: "gallery", contact: "contact" };
+const SECTION_TO_LINK: Record<string, string> = { home: "home", best: "home", menu: "menu", booking: "booking", gallery: "gallery", contact: "contact" };
 
 export default function Navbar() {
   const pathname = usePathname();
